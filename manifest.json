@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Peek VNDB",
+  "version": "0.4.0",
+  "description": "Hover over a visual novel link on VNDB to see its screenshots.",
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": ["https://api.vndb.org/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Peek VNDB settings",
+    "default_popup": "panel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://vndb.org/*"],
+      "js": [
+        "settings.js",
+        "content/shared.js",
+        "content/theme.js",
+        "content/popup.js",
+        "content/viewer.js",
+        "content/grid.js",
+        "content/titles.js",
+        "content/lists.js",
+        "content/staff-filter.js",
+        "content/links.js",
+        "content/main.js"
+      ],
+      "css": ["content/styles.css"]
+    },
+    {
+      "matches": ["https://vndb.org/v*"],
+      "js": ["page.js"],
+      "world": "MAIN"
+    }
+  ]
+}

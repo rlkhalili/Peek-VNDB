@@ -1,0 +1,643 @@
+/* uses vndb's own theme colors: --maintext, --border, --blendbg, --secbg, --tabbg.
+   --peek-accent is our amber. */
+
+/* shared */
+
+:is(#peek-popup, #peek-viewer) button {
+  margin: 0;
+  padding: 0 5px;
+  border: 1px solid var(--border, var(--peek-muted));
+  background: var(--peek-bg);
+  color: var(--peek-text);
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
+/* popup */
+
+/* theme.js swaps these for the page's colors */
+#peek-popup {
+  --peek-bg: #1b1b1f;
+  --peek-text: #eee;
+  --peek-muted: color-mix(in srgb, var(--peek-text) 65%, var(--peek-bg));
+
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  max-width: min(460px, 100vw - 16px);
+  max-height: calc(100vh - 16px);
+  padding: 10px;
+  border: 1px solid var(--border, var(--peek-muted));
+  background: var(--peek-bg);
+  color: var(--peek-text);
+  font: 13px/1.4 var(--peek-font, system-ui, sans-serif);
+  text-align: left;
+}
+
+#peek-popup[hidden] {
+  display: none;
+}
+
+/* invisible bridge so the pointer doesn't hit the next link on the way to the popup */
+#peek-popup::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: calc(var(--peek-edge-gap) + 2px);
+}
+
+#peek-popup.peek-below::before {
+  top: auto;
+  bottom: 100%;
+}
+
+#peek-popup .peek-header {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: -10px -10px 8px;
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--border, var(--peek-muted));
+  background: var(--secbg, var(--peek-bg));
+  color: var(--maintext, var(--peek-text));
+}
+
+#peek-popup .peek-title {
+  flex: 1 1 auto;
+  font-weight: bold;
+}
+
+#peek-popup .peek-show-all {
+  flex-shrink: 0;
+}
+
+#peek-popup .peek-show-all:hover {
+  border-color: var(--peek-accent);
+}
+
+#peek-popup .peek-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--peek-text) 35%, transparent) transparent;
+}
+
+#peek-popup .peek-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--peek-columns), minmax(0, 136px));
+  gap: 4px;
+  align-items: center;
+  justify-items: center;
+}
+
+#peek-popup .peek-grid img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  cursor: zoom-in;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+#peek-popup .peek-grid img:hover {
+  outline-color: var(--peek-accent);
+}
+
+#peek-popup .peek-empty {
+  font-weight: 600;
+}
+
+#peek-popup .peek-error {
+  color: color-mix(in srgb, #e5484d 75%, var(--peek-text));
+}
+
+#peek-popup .peek-note {
+  flex-shrink: 0;
+  margin-top: 6px;
+  color: var(--peek-muted);
+}
+
+/* big view */
+
+#peek-viewer {
+  --peek-bg: var(--blendbg, #1b1b1f);
+  --peek-text: var(--maintext, #eee);
+  --peek-line: var(--border, #888);
+  --peek-muted: color-mix(in srgb, var(--peek-text) 75%, var(--peek-bg));
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  gap: var(--peek-gap);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: var(--peek-header-height) 0 var(--peek-margin);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--peek-bg) 95%, transparent);
+  color: var(--peek-text);
+  font: 13px/1.4 "Tahoma", "Arial", sans-serif;
+}
+
+#peek-viewer[hidden] {
+  display: none;
+}
+
+#peek-viewer:not([hidden]) {
+  animation: peek-fade-in 0.15s ease-out;
+}
+
+@keyframes peek-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* sizeFrame in viewer.js uses their heights to fit the screenshot, so don't let them shrink */
+#peek-viewer > :is(.peek-frame, .peek-caption, .peek-strip) {
+  flex: none;
+}
+
+#peek-viewer .peek-frame {
+  background: #000 center / cover no-repeat;
+  outline: 1px solid var(--peek-line);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+#peek-viewer .peek-frame.peek-dragging {
+  cursor: grabbing;
+}
+
+/* applyTransform in viewer.js picks which of these to use */
+#peek-viewer .peek-frame[data-motion="spring"] {
+  transition: transform 0.25s ease-out;
+}
+
+#peek-viewer .peek-frame[data-motion="zoom"] {
+  transition: transform 0.1s ease-out;
+}
+
+#peek-viewer .peek-frame[data-motion="out"] {
+  transition:
+    transform var(--peek-fade-out) ease-in,
+    opacity var(--peek-fade-out) ease-in;
+}
+
+#peek-viewer .peek-frame[data-motion="in"] {
+  transition:
+    transform 0.22s ease-out,
+    opacity 0.22s ease-out;
+}
+
+#peek-viewer .peek-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+  pointer-events: none;
+}
+
+#peek-viewer .peek-frame img.peek-loaded {
+  opacity: 1;
+}
+
+#peek-viewer .peek-caption {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 16px;
+  padding: 2px 8px;
+  border: 1px solid var(--peek-line);
+  background: var(--peek-bg);
+}
+
+#peek-viewer .peek-strip {
+  position: relative; /* makes offsetLeft in updateStrip count from the strip */
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 2 * var(--peek-button-width));
+  padding: 6px;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--peek-line);
+  background: var(--peek-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--peek-line) transparent;
+}
+
+#peek-viewer .peek-strip[hidden] {
+  display: none;
+}
+
+#peek-viewer .peek-strip img {
+  flex: none;
+  display: block;
+  width: auto;
+  height: 54px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.15s ease-out;
+}
+
+#peek-viewer .peek-strip img:hover {
+  opacity: 0.85;
+}
+
+#peek-viewer .peek-strip img.peek-current {
+  outline-color: var(--peek-accent);
+  opacity: 1;
+}
+
+#peek-viewer .peek-keys {
+  color: var(--peek-muted);
+}
+
+#peek-viewer :is(.peek-previous, .peek-next) {
+  position: absolute;
+  top: var(--peek-header-height);
+  bottom: 0;
+  width: var(--peek-button-width);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 44px/1 "Tahoma", "Arial", sans-serif;
+  text-align: center;
+  opacity: 0.6;
+  z-index: 1;
+}
+
+#peek-viewer .peek-previous {
+  left: 0;
+}
+
+#peek-viewer .peek-next {
+  right: 0;
+}
+
+#peek-viewer :is(.peek-previous, .peek-next):hover {
+  color: var(--peek-accent);
+  opacity: 1;
+}
+
+#peek-viewer .peek-tabs {
+  position: absolute;
+  top: 39px; /* overlaps the border so the current tab joins it */
+  left: 12px;
+  z-index: 3;
+  display: flex;
+  gap: 5px;
+}
+
+#peek-viewer .peek-mode {
+  height: 21px;
+  padding: 0 7px;
+  border-color: var(--peek-line);
+  background: var(--tabbg, var(--peek-bg));
+  color: var(--peek-muted);
+  line-height: 1;
+}
+
+#peek-viewer .peek-mode:hover {
+  color: var(--peek-text);
+}
+
+#peek-viewer[data-mode="single"] .peek-mode[data-mode="single"],
+#peek-viewer[data-mode="grid"] .peek-mode[data-mode="grid"] {
+  height: 23px;
+  border-top-color: transparent;
+  background: var(--secbg, var(--peek-bg));
+  color: var(--peek-text);
+  cursor: default;
+}
+
+#peek-viewer[data-mode="single"] .peek-mode[hidden] {
+  display: none;
+}
+
+/* title bar */
+
+#peek-viewer .peek-title-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--peek-line);
+  background: var(--secbg, var(--peek-bg));
+}
+
+#peek-viewer .peek-current-title {
+  flex: 0 1 auto;
+  max-width: 44%;
+  overflow: hidden;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* vndb's link color can be hard to read here */
+#peek-viewer .peek-title-link {
+  border: 0;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#peek-viewer .peek-title-link:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+/* equal sides keep the title centered */
+#peek-viewer .peek-title-step {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 8px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#peek-viewer .peek-previous-title {
+  text-align: left;
+}
+
+#peek-viewer .peek-next-title {
+  text-align: right;
+}
+
+#peek-viewer .peek-title-step:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+#peek-viewer .peek-title-step.peek-none {
+  visibility: hidden;
+}
+
+/* grid */
+
+#peek-viewer[data-mode="grid"] > :not(.peek-grid-view, .peek-title-bar, .peek-tabs, .peek-list-menu),
+#peek-viewer[data-mode="single"] > .peek-grid-view {
+  display: none;
+}
+
+#peek-viewer[data-mode="single"] > :is(.peek-frame, .peek-caption, .peek-strip),
+#peek-viewer .peek-grid-view {
+  animation: peek-fade-in 0.15s ease-out;
+}
+
+#peek-viewer .peek-grid-view {
+  position: absolute;
+  inset: 40px 0 0; /* below the title bar */
+  display: flex;
+  flex-direction: column;
+}
+
+#peek-viewer .peek-grid-header {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  align-items: center;
+  justify-content: flex-end; /* tabs are on the left */
+  height: 24px;
+  padding: 0 12px 0 220px;
+  white-space: nowrap;
+}
+
+#peek-viewer .peek-grid-area {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--peek-grid-gap);
+  align-items: center;
+  justify-content: safe center;
+  min-height: 0;
+  padding: var(--peek-grid-padding);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
+  scrollbar-color: var(--peek-line) transparent;
+}
+
+#peek-viewer .peek-grid-row {
+  display: flex;
+  flex: none;
+  gap: var(--peek-grid-gap);
+}
+
+#peek-viewer .peek-tile {
+  display: block;
+  object-fit: cover;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  cursor: zoom-in;
+  transition: filter 0.15s ease-out;
+}
+
+#peek-viewer .peek-tile:hover {
+  filter: brightness(1.1);
+}
+
+#peek-viewer .peek-tile.peek-focus {
+  outline-color: var(--peek-accent);
+}
+
+/* list buttons and menu */
+
+:is(#peek-popup, #peek-viewer) .peek-list {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+#peek-popup .peek-list {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* extra buttons get cut off, the menu has them all */
+#peek-viewer .peek-list {
+  flex: 0 1 auto;
+  min-width: 70px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#peek-viewer .peek-list:empty {
+  display: none;
+}
+
+:is(#peek-popup, #peek-viewer) .peek-list button {
+  flex: none;
+}
+
+:is(#peek-popup, #peek-viewer) .peek-list button:is(:hover, .peek-on) {
+  border-color: var(--peek-accent);
+}
+
+:is(#peek-popup, #peek-viewer) :is(.peek-list, .peek-list-menu) button.peek-on {
+  color: var(--peek-accent);
+}
+
+:is(#peek-popup, #peek-viewer) :is(.peek-list, .peek-list-menu) button:disabled {
+  cursor: progress;
+}
+
+:is(#peek-popup, #peek-viewer) .peek-list-error {
+  color: color-mix(in srgb, #e5484d 75%, var(--peek-text));
+}
+
+:is(#peek-popup, #peek-viewer) .peek-list-menu {
+  position: fixed;
+  z-index: 4;
+  box-sizing: border-box;
+  min-width: 130px;
+  max-width: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border, var(--peek-muted));
+  background: var(--peek-bg);
+  scrollbar-width: thin;
+}
+
+:is(#peek-popup, #peek-viewer) .peek-list-menu button {
+  display: block;
+  width: 100%;
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+:is(#peek-popup, #peek-viewer) .peek-list-menu button:hover {
+  background: var(--secbg, var(--peek-bg));
+}
+
+/* line between vndb's labels and the user's own */
+:is(#peek-popup, #peek-viewer) .peek-list-menu button:not(.peek-own-label) + .peek-own-label {
+  border-top: 1px solid var(--border, var(--peek-muted));
+}
+
+/* title pages, uses vndb's button style */
+.ulistvn td.labels:has(> #peek-page-list) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  align-items: center;
+}
+
+.ulistvn td.labels:has(> #peek-page-list) > button {
+  flex: 1 1 130px;
+  width: auto;
+}
+
+#peek-page-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+#peek-page-list button {
+  width: auto;
+}
+
+#peek-page-list button.peek-on {
+  border-color: var(--peek-accent);
+  color: var(--peek-accent);
+}
+
+#peek-page-list button:disabled {
+  cursor: progress;
+}
+
+#peek-page-list .peek-list-error {
+  color: var(--standout, #e5484d);
+}
+
+/* staff filter */
+
+#peek-role-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 6px 25px; /* lines up with the table */
+  border-bottom: 1px solid var(--border, currentColor);
+}
+
+#peek-role-filter label {
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* links on the page */
+
+/* !important or vndb's hover style wins */
+a.peek-nothing,
+a.peek-nothing:hover {
+  text-decoration: underline dotted !important;
+  text-underline-offset: 2px;
+}
+
+.peek-shot-count {
+  display: inline-flex;
+  gap: 0.2em;
+  align-items: center;
+  margin-left: 0.4em;
+  font-size: 0.85em;
+  white-space: nowrap;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  cursor: default;
+}
+
+.peek-shot-count svg {
+  width: 1.05em;
+  height: 1.05em;
+  fill: currentColor;
+}
+
+/* glow on the link the big view was opened from */
+a.peek-was-here {
+  animation: peek-was-here 2.4s ease-out;
+}
+
+@keyframes peek-was-here {
+  0%,
+  35% {
+    background-color: color-mix(in srgb, var(--peek-accent) 30%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--peek-accent) 30%, transparent);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 3px transparent;
+  }
+}

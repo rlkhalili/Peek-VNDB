@@ -1,0 +1,114 @@
+/* always uses the colors of vndb's theme. the panel isn't part of
+   the vndb page, so it can't tell which theme users picked there. */
+:root {
+  color-scheme: dark;
+  --bg: #051523;
+  --text: #ddd;
+  --header: #0d2741;
+  --border: #258;
+  --mark: #e0913a;
+  --muted: #8fa9c0;
+}
+
+body {
+  width: 270px;
+  margin: 0;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.4 "Tahoma", "Arial", sans-serif;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font: 17px "Futura", "Century New Gothic", "Arial", serif;
+}
+
+fieldset {
+  margin: 0 0 10px;
+  padding: 0 8px 6px;
+  border: 1px solid var(--border);
+}
+
+/* without the float, the heading sits on top of the box's border */
+legend {
+  float: left;
+  box-sizing: border-box;
+  width: calc(100% + 16px);
+  margin: 0 -8px 5px;
+  padding: 3px 8px;
+  background: var(--header);
+  font-weight: bold;
+}
+
+legend + * {
+  clear: both;
+}
+
+label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+input {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 2px solid var(--border);
+  appearance: none;
+  cursor: pointer;
+}
+
+input[type="radio"] {
+  border-radius: 50%;
+}
+
+input:focus-visible {
+  outline: 1px dotted #fff;
+}
+
+input:checked::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--mark);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+input[type="radio"]:checked::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  clip-path: none;
+}
+
+.group {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.unrated {
+  margin-top: 4px;
+}
+
+.warning {
+  margin: 6px 0 0;
+  color: #ff8a80;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+}

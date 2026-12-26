@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Peek VNDB</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <h1>Peek VNDB</h1>
+    <form>
+      <fieldset>
+        <legend>Open the preview</legend>
+        <label><input type="radio" name="openWith" value="delay" checked /> After a short pause on a link</label>
+        <label><input type="radio" name="openWith" value="shift" /> Only while holding Shift</label>
+      </fieldset>
+      <fieldset>
+        <legend>Screenshots to show</legend>
+        <p class="group">Explicit content</p>
+        <div class="row">
+          <label><input type="checkbox" name="showSafe" checked /> Safe</label>
+          <label><input type="checkbox" name="showSuggestive" /> Suggestive</label>
+          <label><input type="checkbox" name="showExplicit" /> Explicit</label>
+        </div>
+        <p class="group">Violence</p>
+        <div class="row">
+          <label><input type="checkbox" name="showTame" checked /> Tame</label>
+          <label><input type="checkbox" name="showViolent" /> Violent</label>
+          <label><input type="checkbox" name="showBrutal" /> Brutal</label>
+        </div>
+        <label class="unrated"><input type="checkbox" name="showUnrated" /> Not rated yet</label>
+        <p class="warning" hidden>Tick at least one box in each group, or no screenshots would show!</p>
+      </fieldset>
+      <fieldset>
+        <legend>One-click list buttons</legend>
+        <div class="row" id="shortcuts"></div>
+        <p class="group">
+          Shown when you're logged in to VNDB. Your own labels will appear here once you've opened a VNDB page.
+        </p>
+      </fieldset>
+    </form>
+    <p class="hint">
+      A screenshot shows when both its ratings are ticked (the violence and other content ratings)
+    </p>
+    <script src="settings.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>
