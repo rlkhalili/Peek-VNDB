@@ -28,10 +28,12 @@ Not in the Chrome Web Store yet so it's a manual install:
 
 1. Click Code > Download ZIP and unzip it somewhere permanent.
 2. Open `chrome://extensions` and turn on Developer mode.
-3. Click Load unpacked and choose the folder with `manifest.json` in it.
+3. Click Load unpacked and choose the `extension` folder inside it.
 
 To update, replace the files, click the reload arrow on the extension's card,
 and refresh any open VNDB tabs.
+
+If you installed it before the `extension` folder existed, remove the old copy from `chrome://extensions` and delete its files, then follow the steps above. Your settings will go back to their defaults.
 
 ## License
 
